@@ -1,25 +1,31 @@
 // D-D fusion animation for the fusion page.
-// Two deuterons accelerate toward each other, push against their electrostatic
+// Two deuterons accelerate toward each other, slow against their electrostatic
 // repulsion, fuse, then split into one of the two equally likely branches:
 //   D + D -> T (1.01 MeV) + p (3.02 MeV)
 //   D + D -> 3He (0.82 MeV) + n (2.45 MeV)
 // Momentum is conserved, so the light product leaves 3x faster than the heavy one.
+// The same four nucleons are used for the whole cycle and every change of
+// arrangement is eased, so nothing snaps from one frame to the next.
 (function () {
     var fig = document.querySelector('.dd');
     if (!fig) return;
     var svg = fig.querySelector('.dd-stage');
+    var space = fig.querySelector('.dd-space');
     var eqs = fig.querySelectorAll('.dd-eq');
     var NS = 'http://www.w3.org/2000/svg';
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var R = 10;              // nucleon radius (px)
-    var CYCLE = 6.6;         // seconds per reaction
-    var T_GAP = 1.5, T_FUSE = 1.85, T_SPLIT = 2.2, T_FADE = 5.9;
+    var R = 10;                                   // nucleon radius (px)
+    var CYCLE = 6.8;                              // seconds per reaction
+    var T_FUSE = 1.9, T_SPLIT = 2.35, T_FADE = 6.0, FADE = 0.6;
+    var BLEND_FUSE = 0.3, BLEND_SPLIT = 0.35;     // easing into each new arrangement
 
-    // Products per branch: [heavy, light]. P = proton, N = neutron.
+    // Nucleons: 0,1 = first deuteron (p, n); 2,3 = second deuteron (n, p).
+    var KINDS = ['P', 'N', 'N', 'P'];
+    // Per branch: which nucleons form the heavy and light product, plus labels.
     var BRANCHES = [
-        [{ name: 'Tritium', mev: '1.01 MeV', parts: 'PNN' }, { name: 'Proton', mev: '3.02 MeV', parts: 'P' }],
-        [{ name: '\u00b3He', mev: '0.82 MeV', parts: 'PPN' }, { name: 'Neutron', mev: '2.45 MeV', parts: 'N' }]
+        { heavy: [0, 1, 2], light: [3], names: ['Tritium', 'Proton'], mev: ['1.01 MeV', '3.02 MeV'] },
+        { heavy: [0, 3, 1], light: [2], names: ['³He', 'Neutron'], mev: ['0.82 MeV', '2.45 MeV'] }
     ];
 
     function el(tag, attrs, parent) {
@@ -30,128 +36,153 @@
     }
     function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
     function prog(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
-    function easeIn(x) { return x * x * x; }
-    function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function smooth(x) { return x * x * (3 - 2 * x); }
     function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+    function lerp(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
 
-    // Nucleon offsets within a nucleus of n nucleons, rotated by angle a.
-    function layout(n, a) {
-        var pts = n === 1 ? [[0, 0]]
-            : n === 2 ? [[-0.55, 0], [0.55, 0]]
-            : n === 3 ? [[0, -0.62], [-0.58, 0.36], [0.58, 0.36]]
-            : [[-0.55, -0.5], [0.55, -0.5], [-0.55, 0.5], [0.55, 0.5]];
+    // Offsets of n nucleons packed in a nucleus, rotated by angle a.
+    var SHAPES = {
+        1: [[0, 0]],
+        2: [[-0.55, 0], [0.55, 0]],
+        3: [[0, -0.62], [-0.58, 0.36], [0.58, 0.36]],
+        4: [[-0.55, -0.5], [0.55, 0.5], [0.55, -0.5], [-0.55, 0.5]]
+    };
+    function shape(n, a) {
         var c = Math.cos(a), s = Math.sin(a);
-        return pts.map(function (p) {
+        return SHAPES[n].map(function (p) {
             var x = p[0] * R * 1.6, y = p[1] * R * 1.6;
             return [x * c - y * s, x * s + y * c];
         });
     }
 
-    var space = fig.querySelector('.dd-space');
-    var W = 0, H = 0, CY = 0;
+    // Stage size; the reaction sits in the open area above the key.
+    var W = 0, H = 0, CX = 0, CY = 0;
     function resize() {
         var r = svg.getBoundingClientRect();
         W = r.width; H = r.height;
-        CY = space.offsetTop + space.offsetHeight * 0.47;   // reaction sits in the open area above the key
+        CX = W / 2;
+        CY = space.offsetTop + space.offsetHeight * 0.47;
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     }
 
-    // Scene elements (rebuilt each cycle so the branch can change).
-    var layer, branch = 0, angle = 0;
-    function nucleon(kind, parent) {
-        return el('circle', kind === 'P'
-            ? { r: R, fill: '#cfcfd2', stroke: 'rgba(26,26,27,0.25)', 'stroke-width': 1 }
-            : { r: R, fill: '#1a1a1b' }, parent);
+    // Scene, built once.
+    var flash = el('circle', { fill: 'none', stroke: '#1a1a1b', 'stroke-width': 1.5, opacity: 0 });
+    var glow = el('circle', { fill: '#1a1a1b', opacity: 0 });
+    var trails = [0, 1].map(function () {
+        return el('line', { stroke: '#1a1a1b', 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: 0 });
+    });
+    function label() {
+        var t = el('text', { 'font-size': 13, 'text-anchor': 'middle', opacity: 0 });
+        return { t: t, a: el('tspan', {}, t), b: el('tspan', { 'font-size': 11, 'fill-opacity': 0.6, dx: 6 }, t) };
     }
-    function label(parent) {
-        var t = el('text', { 'font-size': 13, 'text-anchor': 'middle' }, parent);
-        var a = el('tspan', {}, t), b = el('tspan', { 'font-size': 11, 'fill-opacity': 0.6, dx: 6 }, t);
-        return { t: t, a: a, b: b };
-    }
-    var S;
-    function build() {
-        if (layer) layer.remove();
-        layer = el('g', {});
-        var flash = el('circle', { r: 0, fill: 'none', stroke: '#1a1a1b', 'stroke-width': 1.5, opacity: 0 }, layer);
-        var glow = el('circle', { r: 0, fill: '#1a1a1b', opacity: 0 }, layer);
-        var trails = [el('line', { stroke: '#1a1a1b', 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: 0 }, layer),
-                      el('line', { stroke: '#1a1a1b', 'stroke-width': 1, 'stroke-dasharray': '2 5', opacity: 0 }, layer)];
-        var dLabels = [label(layer), label(layer)];
-        dLabels.forEach(function (l) { l.a.textContent = 'D'; });
-        var d = [[nucleon('P', layer), nucleon('N', layer)], [nucleon('N', layer), nucleon('P', layer)]];
-        var prods = BRANCHES[branch].map(function (p) {
-            var g = p.parts.split('').map(function (k) { return nucleon(k, layer); });
-            var l = label(layer); l.a.textContent = p.name; l.b.textContent = p.mev;
-            return { nodes: g, label: l };
-        });
-        S = { flash: flash, glow: glow, trails: trails, dLabels: dLabels, d: d, prods: prods };
-        eqs.forEach(function (e, i) { e.classList.toggle('is-active', i === branch); });
+    var dLabels = [label(), label()];
+    dLabels.forEach(function (l) { l.a.textContent = 'D'; });
+    var pLabels = [label(), label()];
+    var nodes = KINDS.map(function (k) {
+        return el('circle', k === 'P'
+            ? { r: R, fill: '#cfcfd2', stroke: 'rgba(26,26,27,0.25)', 'stroke-width': 1, opacity: 0 }
+            : { r: R, fill: '#1a1a1b', opacity: 0 });
+    });
+
+    var branch = 0, angle = -0.4;
+    function startCycle(b) {
+        branch = b;
+        angle = (b ? 1 : -1) * (0.25 + Math.random() * 0.35);
+        var B = BRANCHES[b];
+        pLabels.forEach(function (l, i) { l.a.textContent = B.names[i]; l.b.textContent = B.mev[i]; });
+        eqs.forEach(function (e, i) { e.classList.toggle('is-active', i === b); });
     }
 
-    function place(nodes, cx, cy, a, jitter, t) {
-        var pts = layout(nodes.length, a);
-        nodes.forEach(function (n, i) {
-            var jx = jitter ? Math.sin(t * 37 + i * 2.1) * jitter : 0;
-            var jy = jitter ? Math.cos(t * 41 + i * 1.7) * jitter : 0;
-            n.setAttribute('cx', cx + pts[i][0] + jx);
-            n.setAttribute('cy', cy + pts[i][1] + jy);
-        });
+    // Phase A: the two deuterons approach. Speed rises, then eases off as they
+    // close in against the repulsion, reaching zero speed exactly at contact.
+    function approachX(t) {
+        var far = W / 2 + 40, touch = 1.1 * R;
+        var u = prog(t, 0, T_FUSE);
+        return far - (far - touch) * (1 - Math.pow(1 - u * u, 2));
     }
-    function show(e, o) { e.setAttribute('opacity', o); }
-    function setLabel(l, x, y, o, free) { if (!free) x = clamp(x, 64, W - 64); l.t.setAttribute('x', x); l.t.setAttribute('y', y); show(l.t, o); }
+    function posApproach(t) {
+        var x = approachX(t), spin = t * 1.4;
+        var a = shape(2, spin), b = shape(2, -spin);
+        return [[CX - x + a[0][0], CY + a[0][1]], [CX - x + a[1][0], CY + a[1][1]],
+                [CX + x + b[0][0], CY + b[0][1]], [CX + x + b[1][0], CY + b[1][1]]];
+    }
+    // Phase B: the fused nucleus, gently turning and breathing.
+    function posFused(t) {
+        var s = shape(4, t * 2.2), k = 1 + 0.04 * Math.sin(t * 9);
+        return s.map(function (p) { return [CX + p[0] * k, CY + p[1] * k]; });
+    }
+    // Phase C: products fly apart. They ease up to speed instead of starting
+    // at full speed; the light one travels 3x as far as the heavy one.
+    var TAU = 0.18;
+    function travel(dt, v) { return v * (dt - TAU * (1 - Math.exp(-dt / TAU))); }
+    function productCentres(t) {
+        var dt = Math.max(0, t - T_SPLIT);
+        var vLight = (W / 2 + 60) / 4;
+        var c = Math.cos(angle), s = Math.sin(angle);
+        var dh = travel(dt, vLight / 3), dl = travel(dt, vLight);
+        return [[CX - c * dh, CY - s * dh], [CX + c * dl, CY + s * dl]];
+    }
+    function posProducts(t) {
+        var B = BRANCHES[branch], ctr = productCentres(t), out = [];
+        var hs = shape(3, -t * 1.2);
+        B.heavy.forEach(function (n, i) { out[n] = [ctr[0][0] + hs[i][0], ctr[0][1] + hs[i][1]]; });
+        out[B.light[0]] = ctr[1];
+        return out;
+    }
+
+    function show(e, o) { e.setAttribute('opacity', o.toFixed(3)); }
+    function setLabel(l, x, y, o, free) {
+        if (!free) x = clamp(x, 64, W - 64);
+        l.t.setAttribute('x', x.toFixed(1)); l.t.setAttribute('y', y.toFixed(1)); show(l.t, o);
+    }
 
     function frame(t) {
-        var cx = W / 2, cy = CY;
-        var fadeOut = 1 - prog(t, T_FADE, T_FADE + 0.5);
-        var fadeIn = prog(t, 0, 0.35);
+        var fadeIn = smooth(prog(t, 0, 0.4));
+        var fadeOut = 1 - smooth(prog(t, T_FADE, T_FADE + FADE));
 
-        // 1. Approach: accelerate in, then creep against the Coulomb barrier.
-        var far = W / 2 + 30, gap = 3.2 * R, touch = 1.1 * R;
-        var x;
-        if (t < T_GAP) x = far - (far - gap) * easeIn(prog(t, 0, T_GAP));
-        else x = gap - (gap - touch) * easeInOut(prog(t, T_GAP, T_FUSE));
-        var tremble = t > T_GAP && t < T_FUSE ? 1.2 : 0;
-        var spin = t * 2.2;
-        var before = t < T_FUSE;
-        var merged = t >= T_FUSE && t < T_SPLIT;
-        S.d.forEach(function (nodes, i) {
-            nodes.forEach(function (n) { show(n, before || merged ? fadeIn : 0); });
-            if (before) place(nodes, cx + (i ? x : -x), cy, i ? -spin : spin, tremble, t);
-        });
-        if (merged) place([S.d[0][0], S.d[1][1], S.d[0][1], S.d[1][0]], cx, cy, t * 6, 2, t);
-        S.dLabels.forEach(function (l, i) {
-            setLabel(l, cx + (i ? x : -x), cy - 2.4 * R, before ? fadeIn * (1 - prog(t, 0.9, 1.35)) : 0, true);
+        // Nucleon positions, eased between arrangements.
+        var pos;
+        if (t < T_FUSE) pos = posApproach(t);
+        else if (t < T_SPLIT) {
+            var from = posApproach(T_FUSE), to = posFused(t), k = smooth(prog(t, T_FUSE, T_FUSE + BLEND_FUSE));
+            pos = to.map(function (p, i) { return lerp(from[i], p, k); });
+        } else {
+            var f2 = posFused(T_SPLIT), t2 = posProducts(t), k2 = smooth(prog(t, T_SPLIT, T_SPLIT + BLEND_SPLIT));
+            pos = t2.map(function (p, i) { return lerp(f2[i], p, k2); });
+        }
+        var o = t < T_SPLIT ? fadeIn : fadeOut;
+        nodes.forEach(function (n, i) {
+            n.setAttribute('cx', pos[i][0].toFixed(2));
+            n.setAttribute('cy', pos[i][1].toFixed(2));
+            show(n, o);
         });
 
-        // 2. Fusion flash.
-        var f = prog(t, T_FUSE, T_FUSE + 0.7);
-        S.flash.setAttribute('cx', cx); S.flash.setAttribute('cy', cy);
-        S.flash.setAttribute('r', 2 * R + easeOut(f) * Math.min(W, 2 * CY) * 0.45);
-        show(S.flash, t >= T_FUSE ? (1 - f) * 0.5 : 0);
-        var g = prog(t, T_FUSE, T_FUSE + 0.45);
-        S.glow.setAttribute('cx', cx); S.glow.setAttribute('cy', cy);
-        S.glow.setAttribute('r', 2.2 * R + g * 2 * R);
-        show(S.glow, t >= T_FUSE ? (1 - g) * 0.12 : 0);
+        // "D" labels ride above each deuteron and fade before contact.
+        var x = approachX(t), dl = fadeIn * (1 - smooth(prog(t, 0.9, 1.4)));
+        setLabel(dLabels[0], CX - x, CY - 2.4 * R, t < T_FUSE ? dl : 0, true);
+        setLabel(dLabels[1], CX + x, CY - 2.4 * R, t < T_FUSE ? dl : 0, true);
 
-        // 3. Split: heavy and light products fly apart along opposite directions.
-        var after = t >= T_SPLIT;
-        var dt = Math.max(0, t - T_SPLIT);
-        var vLight = (W / 2 + 60) / 4;              // slow enough to read the labels
-        var speeds = [vLight / 3, vLight];          // momentum: m_heavy = 3 * m_light
-        var dir = [[-Math.cos(angle), -Math.sin(angle)], [Math.cos(angle), Math.sin(angle)]];
-        S.prods.forEach(function (p, i) {
-            var d = speeds[i] * dt;
-            var px = cx + dir[i][0] * d, py = cy + dir[i][1] * d;
-            p.nodes.forEach(function (n) { show(n, after ? fadeOut : 0); });
-            if (after) place(p.nodes, px, py, t * (i ? 3 : -1.5), 0, t);
-            var lo = after ? prog(t, T_SPLIT + 0.15, T_SPLIT + 0.5) * fadeOut : 0;
-            var edge = Math.min(px, W - px, py, H - py);   // fade the label as the particle leaves
-            lo *= clamp((edge + R) / 50, 0, 1);
-            setLabel(p.label, px, clamp(py + (py < cy ? 3.2 * R : -2.6 * R), 16, H - 8), lo);
-            var tr = S.trails[i];
-            tr.setAttribute('x1', cx); tr.setAttribute('y1', cy);
-            tr.setAttribute('x2', px); tr.setAttribute('y2', py);
-            show(tr, after ? 0.35 * fadeOut : 0);
+        // Fusion flash: an expanding ring and a soft glow.
+        var f = prog(t, T_FUSE, T_FUSE + 0.9);
+        flash.setAttribute('cx', CX); flash.setAttribute('cy', CY);
+        flash.setAttribute('r', (2 * R + easeOut(f) * Math.min(W, 2 * CY) * 0.45).toFixed(1));
+        show(flash, t >= T_FUSE ? (1 - smooth(f)) * 0.5 : 0);
+        var g = prog(t, T_FUSE - 0.05, T_FUSE + 0.6);
+        glow.setAttribute('cx', CX); glow.setAttribute('cy', CY);
+        glow.setAttribute('r', (2.2 * R + easeOut(g) * 2.2 * R).toFixed(1));
+        show(glow, t >= T_FUSE - 0.05 ? Math.sin(Math.PI * g) * 0.12 : 0);
+
+        // Product labels and trails.
+        var ctr = productCentres(t);
+        ctr.forEach(function (c, i) {
+            var lo = t >= T_SPLIT ? smooth(prog(t, T_SPLIT + 0.2, T_SPLIT + 0.6)) * fadeOut : 0;
+            var edge = Math.min(c[0], W - c[0], c[1], H - c[1]);
+            lo *= smooth(clamp((edge + R) / 60, 0, 1));          // fade as the particle leaves
+            setLabel(pLabels[i], c[0], clamp(c[1] + (c[1] < CY ? 3.2 * R : -2.6 * R), 16, H - 8), lo);
+            var tr = trails[i];
+            tr.setAttribute('x1', CX); tr.setAttribute('y1', CY);
+            tr.setAttribute('x2', c[0].toFixed(1)); tr.setAttribute('y2', c[1].toFixed(1));
+            show(tr, t >= T_SPLIT ? 0.35 * fadeOut * smooth(prog(t, T_SPLIT, T_SPLIT + 0.3)) : 0);
         });
     }
 
@@ -160,12 +191,7 @@
         if (start === null) start = now;
         var elapsed = (now - start) / 1000;
         var c = Math.floor(elapsed / CYCLE);
-        if (c !== cycle) {
-            cycle = c; branch = c % 2;
-            resize();
-            angle = (branch ? 1 : -1) * (0.25 + Math.random() * 0.35);
-            build();
-        }
+        if (c !== cycle) { cycle = c; resize(); startCycle(c % 2); }
         frame(elapsed - c * CYCLE);
         raf = requestAnimationFrame(tick);
     }
@@ -176,7 +202,7 @@
     window.addEventListener('resize', resize);
     if (reduced) {
         // Static frame: the reaction mid-split, both branches listed.
-        branch = 0; angle = -0.4; build(); frame(T_SPLIT + 0.55);
+        startCycle(0); angle = -0.4; frame(T_SPLIT + 1.2);
         eqs.forEach(function (e) { e.classList.add('is-active'); });
         return;
     }

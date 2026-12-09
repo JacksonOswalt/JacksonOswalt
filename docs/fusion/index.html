@@ -14,16 +14,11 @@
             .writingContainer { width: min(760px, calc(100% - 40px)); color: #1a1a1b; }
             /* Same type scale as the homepage: 16px text on 19px lines */
             .writingContainer { font-size: 16px; line-height: 19px; }
-            .writingContainer h1 { font-size: 16px; line-height: 19px; font-weight: 500; margin: 14px 0 0; }
             .writingContainer p { color: #1a1a1b; margin: 0 0 19px; }
-            /* Date tag: a small dark chip in the homepage's background colour */
-            .writing-date {
-                display: inline-block; padding: 3px 8px; border-radius: 3px;
-                background: #1a1a1b; color: #fff;
-                font-size: 12px; line-height: 16px; font-weight: 500;
-                letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
-            }
-            .writingContainer img { border-radius: 4px; }
+            /* Title with the date underneath in a lighter tone, like the homepage header */
+            .writingContainer h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+            .writing-date { font-size: 16px; color: rgba(26, 26, 27, 0.65); margin-top: 6px; font-variant-numeric: tabular-nums; }
+            .writingContainer img { border-radius: 4px; box-shadow: none; }
         </style>
         <link rel="stylesheet" href="../assets/fusion-dd.css">
 
@@ -44,21 +39,10 @@
     </script>
 
     <body>
-        <div class="gradient-blur" style="inset: 0 0 auto 0; transform: scaleY(-1);">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <div class="header"></div>
-
         <div class="writingContainer">
 
-            <div class="writing-date">2016–2018</div>
-
             <h1>Fusing the Atom at 12 Years Old</h1>
+            <div class="writing-date">2016–2018</div>
 
             <img src="../assets/images/fusion/writing1.jpg" alt="Jackson Oswalt next to his fusion reactor">
 
@@ -92,16 +76,6 @@
 
         </div>
        
-        <!-- Start of Blur Effect -->
-        <div class="gradient-blur">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <!-- End of Blur Effect -->
 
         <script src="../assets/fusion-dd.js" defer></script>
     </body>
