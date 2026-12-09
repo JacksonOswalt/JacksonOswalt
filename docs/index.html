@@ -1,6 +1,6 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
-
         <!-- Google Tag Manager -->
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
         new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -8,295 +8,129 @@
         'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
         })(window,document,'script','dataLayer','GTM-TNPPG8BL');</script>
         <!-- End Google Tag Manager -->
-
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Jackson Oswalt</title>
-        <link rel="stylesheet" type="text/css" href="assets/index.css">
-
-        <link rel="icon" type="image/png" href="assets/images/icon.png">
-
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
-        <link rel="icon" type="image/png" href="assets/images/favicon.png">
-
-        <meta property="og:title" content="Jackson Oswalt Personal Site">
-        <meta property="og:description" content="Project Portfolio">
+        <meta name="description" content="Jackson Oswalt's personal site.">
+        <meta property="og:title" content="Jackson Oswalt">
+        <meta property="og:description" content="Jackson Oswalt's personal site.">
         <meta property="og:image" content="https://jacksonoswalt.com/assets/images/thumb.png">
         <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Home">
-        <meta name="twitter:description" content="Jackson Oswalt Personal Site">
+        <meta name="twitter:title" content="Jackson Oswalt">
+        <meta name="twitter:description" content="Jackson Oswalt's personal site.">
         <meta name="twitter:image" content="https://jacksonoswalt.com/assets/images/thumb.png">
-
-    </head>
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R4J12LCF9"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'G-0R4J12LCF9');
-
-        // Wait for all content to load before fading in
-        window.addEventListener('load', function() {
-            Promise.all([
-                // Wait for all images to load
-                ...Array.from(document.images).map(img => {
-                    if (img.complete) return Promise.resolve();
-                    return new Promise(resolve => { img.onload = img.onerror = resolve; });
-                }),
-                // Wait for all stylesheets to load
-                ...Array.from(document.styleSheets).map(stylesheet => {
-                    if (stylesheet.cssRules.length > 0) return Promise.resolve();
-                    return new Promise(resolve => {
-                        stylesheet.onload = resolve;
-                        stylesheet.onerror = resolve;
-                    });
-                }),
-                // Wait for all scripts to load
-                ...Array.from(document.scripts).map(script => {
-                    if (script.readyState === 'complete') return Promise.resolve();
-                    return new Promise(resolve => {
-                        script.onload = resolve;
-                        script.onerror = resolve;
-                    });
-                })
-            ]).then(() => {
-                // All content is loaded, now add the fade-in effect
-                const elements = document.querySelectorAll('body *:not(.gradient-blur)');
-                elements.forEach(element => {
-                    element.classList.add('fade-in');
-                });
-            });
-        });
-    </script>
-
-    <body>
+        <link rel="icon" type="image/png" href="assets/images/favicon.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                --bg: #1a1a1b;
+                --text: #fff;
+                --muted: rgba(255, 255, 255, 0.75);
+                --faint: rgba(255, 255, 255, 0.65);
+                --fainter: rgba(255, 255, 255, 0.5);
+            }
+            *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+            html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+            h1, h5, p { font-size: inherit; font-weight: 400; }
+            img { display: block; }
+            :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+            body {
+                font-family: "Inter", system-ui, sans-serif;
+                font-size: 16px;
+                line-height: 19px;
+                color: var(--text);
+                padding: 22px 25px 48px;
+                max-width: 620px;
+                -webkit-font-smoothing: antialiased;
+            }
+            header { margin-bottom: 48px; }
+            header .year { color: var(--faint); margin-top: 6px; }
+            main p { margin-bottom: 19px; }
+            .greeting { color: var(--muted); }
+            .rotate { display: inline-block; white-space: nowrap; transition: opacity 400ms ease, filter 400ms ease, width 400ms ease; }
+            .measure { position: absolute; visibility: hidden; white-space: nowrap; }
+            .rotate.out { opacity: 0; filter: blur(2px); }
+            .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+            a { color: var(--muted); font-style: italic; text-decoration: none; }
+            a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+            .date { color: var(--fainter); }
+            .with-icon { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 26px; }
+            .with-icon p { margin: 0; }
+            .with-icon img { width: 30px; height: auto; flex: none; margin-top: 4px; }
+        </style>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R4J12LCF9"></script>
         <script>
-            window.addEventListener('load', function() {
-                // Check if all images and other resources are loaded
-                Promise.all(Array.from(document.images).map(img => {
-                    if (img.complete) return Promise.resolve();
-                    return new Promise(resolve => { img.onload = img.onerror = resolve; });
-                })).then(() => {
-                    // All images are loaded, now add the fade-in effect
-                    const elements = document.querySelectorAll('body *:not(.gradient-blur)');
-                    elements.forEach(element => {
-                        element.classList.add('fade-in');
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-0R4J12LCF9');
+        </script>
+    </head>
+    <body>
+        <header>
+            <h1>Jackson Oswalt</h1>
+            <h5 class="year">2026</h5>
+        </header>
+        <main>
+            <p class="greeting">
+                <span class="sr-only">Hi, hola, こんにちは</span>
+                <span aria-hidden="true">Hi, <span class="rotate" id="greet-latin" lang="es">hola</span>, <span class="rotate" id="greet-asian" lang="ja">こんにちは</span></span>
+            </p>
+            <p>I was born in Tennessee during the late holocene.</p>
+            <p>I built a <a href="/fusion/">nuclear fusion reactor</a> in my bedroom when I was 12 years old.</p>
+            <div class="with-icon">
+                <img src="assets/images/pantheon.gif" alt="">
+                <p>Most recently I co-founded (and left) <a href="https://pantheon.inc/blog/introducing-rp1" target="_blank" rel="noopener">Pantheon</a>, a robotics research and deployment company. <span class="date">2026</span></p>
+            </div>
+            <p>I’m interested in robotics, energy, and HCI.</p>
+            <p>Reach me on <a href="https://x.com/JacksonOswalt" target="_blank" rel="noopener">X</a>.</p>
+        </main>
+        <script>
+            (function () {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var FADE = 400, HOLD = 6000, OFFSET = 3000;
+                var greeting = document.querySelector('.greeting');
+                var measurer = document.createElement('span');
+                measurer.className = 'measure';
+                measurer.setAttribute('aria-hidden', 'true');
+                greeting.appendChild(measurer);
+                function widthOf(word) {
+                    measurer.textContent = word[0];
+                    measurer.lang = word[1];
+                    return measurer.getBoundingClientRect().width + 'px';
+                }
+                var slots = [
+                    { el: document.getElementById('greet-latin'), delay: 0, words: [
+                        ['hola', 'es'], ['bonjour', 'fr'], ['ciao', 'it'], ['olá', 'pt'], ['salut', 'ro']
+                    ] },
+                    { el: document.getElementById('greet-asian'), delay: OFFSET, words: [
+                        ['こんにちは', 'ja'], ['你好', 'zh'], ['안녕하세요', 'ko'], ['สวัสดี', 'th'], ['नमस्ते', 'hi']
+                    ] }
+                ];
+                document.fonts.ready.then(function () {
+                    slots.forEach(function (slot) {
+                        var i = 0;
+                        slot.el.style.width = widthOf(slot.words[0]);
+                        function next() {
+                            slot.el.classList.add('out');
+                            setTimeout(function () {
+                                i = (i + 1) % slot.words.length;
+                                slot.el.textContent = slot.words[i][0];
+                                slot.el.lang = slot.words[i][1];
+                                slot.el.style.width = widthOf(slot.words[i]);
+                                setTimeout(function () { slot.el.classList.remove('out'); }, FADE);
+                            }, FADE);
+                        }
+                        setTimeout(function () { next(); setInterval(next, HOLD); }, HOLD + slot.delay);
                     });
                 });
-            });
+            })();
         </script>
-        <div class="gradient-blur" style="inset: 0 0 auto 0; transform: scaleY(-1);">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <div class="header"></div>
-
-        <div class="segment">
-            <img src="assets/images/pfp.jpg" id="pfp" alt="Jackson Oswalt">
-            <div style="margin-top: 20px;">
-                Hey, I'm Jackson.
-                <br><br
-                <span style="color: rgba(0, 0, 0, 0.75);">I've been a builder for <span id="yearsActive"></span> years.</span>
-                <script>
-                    function calculateYears() {
-                        const startDate = new Date('January 19, 2013');
-                        const now = new Date();
-                        const differenceInMilliseconds = now - startDate;
-                        const yearsActive = differenceInMilliseconds / (1000 * 60 * 60 * 24 * 365.25);
-                        document.getElementById('yearsActive').textContent = yearsActive.toFixed(10);
-                    }
-                    calculateYears();
-                    setInterval(calculateYears, 10);
-                </script>
-                <br><br>
-                At 12 years old, I built a <a href="https://www.foxnews.com/science/teen-builds-working-nuclear-fusion-reactor-in-memphis-home" target="_blank" style="text-decoration: underline;">nuclear fusion reactor</a>.
-                <br><br>
-                Currently, I'm building new physical computing interfaces at <a href="https://www.midjourney.com/" target="_blank">Midjourney</a>.
-            </div>
-
-            <div id="downarrow" class="bounce">
-                <img src="assets/images/icons/downarrow.svg" alt="Down arrow" width="24" height="24">
-            </div>
-            <style>
-                @keyframes bounce {
-                    0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-10px); }
-                }
-                .bounce {
-                    animation: bounce 1.5s ease-in-out infinite;
-                }
-            </style>
-
-        </div class="segment">
-        <div class="segment" style="height: auto;">
-
-            <a href="fusion/" class="position" style="margin-top: 0px;">
-                <div class="positionLeft">
-
-                    <img class="mode-sensitive" data-name="fusion" src="assets/images/icons/fusion.svg">
-                
-                    <div class="line"></div>
-
-                </div>
-                <div class="positionRight">
-
-                    <span style="font-weight: 600; line-height: 15px;">Nuclear Fusion Reactor</span><span style="color: rgba(0, 0, 0, 0.5); font-weight: 400; line-height: 15px;"> · 2017-2020</span>
-
-                    <div class="positionAttributes">
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="research" src="assets/images/icons/research.svg"><div>Research</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="hardware" src="assets/images/icons/hardware.svg"><div>Hardware</div>
-                        </div>
-
-                    </div>
-
-                    <div class="positionImages">
-
-                        <img src="assets/images/fusion/1.png" id="fusion1">
-                        <img src="assets/images/fusion/2.png" id="fusion2">
-                        <img src="assets/images/fusion/3.png" id="fusion3">
-    
-                    </div>
-
-                </div>
-            </a>
-
-            <a href="vr/" class="position">
-                <div class="positionLeft">
-
-                    <img class="mode-sensitive" data-name="vr" src="assets/images/icons/vr.svg" style="width: 49px; padding-top: 6px; padding-bottom: 6px;">
-
-                    <div class="line"></div>
-
-                </div>
-                <div class="positionRight">
-
-                    <span style="font-weight: 600; line-height: 15px;">Virtual Reality</span><span style="color: rgba(0, 0, 0, 0.5); font-weight: 400; line-height: 15px;"> · 2022-2023</span>
-
-                    <div class="positionAttributes">
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="research" src="assets/images/icons/research.svg"><div>Research</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="hardware" src="assets/images/icons/hardware.svg"><div>Hardware</div>
-                        </div>
-
-                    </div>
-
-                    <div class="positionImages">
-
-                        <img src="assets/images/vr/1.png" id="vr1">
-                        <img src="assets/images/vr/2.png" id="vr2">
-                        <img src="assets/images/vr/3.png" id="vr3">
-
-                    </div>
-
-                </div>                
-            </a>
-
-            <a href="tone/" class="position">
-                <div class="positionLeft">
-
-                    <img class="mode-sensitive" data-name="tone" src="assets/images/icons/tone.svg">
-                    <div class="line"></div>
-
-                </div>
-                <div class="positionRight">
-
-                    <span style="font-weight: 600; line-height: 15px;">Contextual Computing</span><span style="color: rgba(0, 0, 0, 0.5); font-weight: 400; line-height: 15px;"> · 2023-2024</span>
-
-                    <div class="positionAttributes">
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="startup" src="assets/images/icons/startup.svg"><div>Startup</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="founder" src="assets/images/icons/founder.svg"><div>Founder</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="hardware" src="assets/images/icons/hardware.svg"><div>Hardware</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="ai" src="assets/images/icons/ai.svg"><div>AI</div>
-                        </div>
-
-                    </div>
-
-                    <div class="positionImages">
-
-                        <img src="assets/images/tone/1.png" id="tone1">
-                        <img src="assets/images/tone/2.png" id="tone2">
-                        <img src="assets/images/tone/3.png" id="tone3">
-
-                    </div>
-
-                </div>                
-            </a>
-
-            <div class="position" style="background-color: rgba(255, 255, 255, 0); border: 0px; pointer-events: none; margin-top: 50px;">
-                <div class="positionLeft">
-
-                    <img src="assets/images/icons/midjourney.svg">
-
-                </div>
-                <div class="positionRight" id="positionLast">
-
-                    <div class="activeTitle">
-                        
-                        <span style="font-weight: 600; line-height: 15px; letter-spacing: 0.0235em; margin-right: 5px;">Midjourney</span><span style="color: rgba(0, 0, 0, 0.5); font-weight: 400; line-height: 15px;"> · 2024</span>
-                    
-                        <div class="active">
-                            <div class="activeLight"></div>
-                            <div class="activeRadiate"></div>
-                        </div>
-
-                    </div>
-
-                    <div class="positionAttributes">
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="startup" src="assets/images/icons/startup.svg"><div>Startup</div>
-                        </div>
-
-                        <div class="attributes">
-                            <img class="mode-sensitive" data-name="employee" src="assets/images/icons/employee.svg"><div>Employee</div>
-                        </div>
-
-                    </div>
-                </div>                
-            </div>
-        </div>
-
-        <!-- Start of Blur Effect -->
-        <div class="gradient-blur">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <!-- End of Blur Effect -->
-
     </body>
 </html>
