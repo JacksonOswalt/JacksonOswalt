@@ -17,8 +17,11 @@
                 --faint: rgba(255, 255, 255, 0.65);
                 --fainter: rgba(255, 255, 255, 0.5);
             }
-            * { margin: 0; padding: 0; box-sizing: border-box; }
-            html { background: var(--bg); }
+            *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+            html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+            h1, h5, p { font-size: inherit; font-weight: 400; }
+            img { display: block; }
+            :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
             body {
                 font-family: "Inter", system-ui, sans-serif;
                 font-size: 16px;
@@ -42,8 +45,8 @@
     </head>
     <body>
         <header>
-            <div>Jackson Oswalt</div>
-            <div class="year">2026</div>
+            <h1>Jackson Oswalt</h1>
+            <h5 class="year">2026</h5>
         </header>
         <main>
             <p class="greeting">Hi, hola, こんにちは</p>
@@ -51,10 +54,10 @@
             <p>I built a <a href="/fusion/">nuclear fusion reactor</a> in my bedroom when I was 12 years old.</p>
             <div class="with-icon">
                 <img src="pantheon.gif" alt="">
-                <p>Most recently I co-founded (and left) <a href="https://pantheon.inc/blog/introducing-rp1">Pantheon</a>, a robotics research and deployment company. <span class="date">2026</span></p>
+                <p>Most recently I co-founded (and left) <a href="https://pantheon.inc/blog/introducing-rp1" target="_blank" rel="noopener">Pantheon</a>, a robotics research and deployment company. <span class="date">2026</span></p>
             </div>
             <p>I’m interested in robotics, energy, and HCI.</p>
-            <p>Reach me on <a href="https://x.com/JacksonOswalt">X</a>.</p>
+            <p>Reach me on <a href="https://x.com/JacksonOswalt" target="_blank" rel="noopener">X</a>.</p>
         </main>
     </body>
 </html>
