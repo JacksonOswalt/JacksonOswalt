@@ -2,7 +2,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <title>Nuclear Fusion · Jackson Oswalt</title>
+        <title>Jackson Oswalt</title>
         <script>
             // Skip the blur-in on reloads and back/forward: the browser keeps showing the
             // old page until the new one paints, so an intro would make it vanish and return.
@@ -12,9 +12,17 @@
         <style>
             /* Fusion page: wider centred column, text in the homepage's background colour */
             .writingContainer { width: min(760px, calc(100% - 40px)); color: #1a1a1b; }
-            .writingContainer h2 { color: #1a1a1b; }
-            .writingContainer p { color: #1a1a1b; }
-            .writing-date { color: #1a1a1b; }
+            /* Same type scale as the homepage: 16px text on 19px lines */
+            .writingContainer { font-size: 16px; line-height: 19px; }
+            .writingContainer h1 { font-size: 16px; line-height: 19px; font-weight: 500; margin: 14px 0 0; }
+            .writingContainer p { color: #1a1a1b; margin: 0 0 19px; }
+            /* Date tag: a small dark chip in the homepage's background colour */
+            .writing-date {
+                display: inline-block; padding: 3px 8px; border-radius: 3px;
+                background: #1a1a1b; color: #fff;
+                font-size: 12px; line-height: 16px; font-weight: 500;
+                letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+            }
             .writingContainer img { border-radius: 4px; }
         </style>
         <link rel="stylesheet" href="../assets/fusion-dd.css">
@@ -48,11 +56,9 @@
 
         <div class="writingContainer">
 
-            <div class="writing-date">
-                Dec, 2016  to Jan, 2020
-            </div>
+            <div class="writing-date">2016–2018</div>
 
-            <h1>I Built a Nuclear Fusion Reactor at 12 Years Old</h1>
+            <h1>Fusing the Atom at 12 Years Old</h1>
 
             <img src="../assets/images/fusion/writing1.jpg" alt="Jackson Oswalt next to his fusion reactor">
 
@@ -62,6 +68,7 @@
                     
             <figure class="dd" aria-label="Animation of the D-D fusion reaction: two deuterium nuclei collide and fuse, then split into either tritium and a proton, or helium-3 and a neutron, with equal probability.">
                 <svg class="dd-stage" aria-hidden="true"></svg>
+                <div class="dd-space"></div>
                 <div class="dd-key" aria-hidden="true">
                     <span><i class="dd-dot dd-p"></i>Proton</span>
                     <span><i class="dd-dot dd-n"></i>Neutron</span>

@@ -13,8 +13,8 @@
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var R = 10;              // nucleon radius (px)
-    var CYCLE = 5.6;         // seconds per reaction
-    var T_GAP = 1.5, T_FUSE = 1.85, T_SPLIT = 2.2, T_FADE = 4.9;
+    var CYCLE = 6.6;         // seconds per reaction
+    var T_GAP = 1.5, T_FUSE = 1.85, T_SPLIT = 2.2, T_FADE = 5.9;
 
     // Products per branch: [heavy, light]. P = proton, N = neutron.
     var BRANCHES = [
@@ -47,10 +47,12 @@
         });
     }
 
-    var W = 0, H = 0;
+    var space = fig.querySelector('.dd-space');
+    var W = 0, H = 0, CY = 0;
     function resize() {
         var r = svg.getBoundingClientRect();
         W = r.width; H = r.height;
+        CY = space.offsetTop + space.offsetHeight * 0.47;   // reaction sits in the open area above the key
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     }
 
@@ -96,10 +98,10 @@
         });
     }
     function show(e, o) { e.setAttribute('opacity', o); }
-    function setLabel(l, x, y, o) { x = clamp(x, 64, W - 64); l.t.setAttribute('x', x); l.t.setAttribute('y', y); show(l.t, o); }
+    function setLabel(l, x, y, o, free) { if (!free) x = clamp(x, 64, W - 64); l.t.setAttribute('x', x); l.t.setAttribute('y', y); show(l.t, o); }
 
     function frame(t) {
-        var cx = W / 2, cy = H * 0.47;
+        var cx = W / 2, cy = CY;
         var fadeOut = 1 - prog(t, T_FADE, T_FADE + 0.5);
         var fadeIn = prog(t, 0, 0.35);
 
@@ -118,13 +120,13 @@
         });
         if (merged) place([S.d[0][0], S.d[1][1], S.d[0][1], S.d[1][0]], cx, cy, t * 6, 2, t);
         S.dLabels.forEach(function (l, i) {
-            setLabel(l, cx + (i ? x : -x), cy - 2.4 * R, before ? fadeIn * (1 - prog(t, 0.9, 1.35)) : 0);
+            setLabel(l, cx + (i ? x : -x), cy - 2.4 * R, before ? fadeIn * (1 - prog(t, 0.9, 1.35)) : 0, true);
         });
 
         // 2. Fusion flash.
         var f = prog(t, T_FUSE, T_FUSE + 0.7);
         S.flash.setAttribute('cx', cx); S.flash.setAttribute('cy', cy);
-        S.flash.setAttribute('r', 2 * R + easeOut(f) * Math.min(W, H) * 0.45);
+        S.flash.setAttribute('r', 2 * R + easeOut(f) * Math.min(W, 2 * CY) * 0.45);
         show(S.flash, t >= T_FUSE ? (1 - f) * 0.5 : 0);
         var g = prog(t, T_FUSE, T_FUSE + 0.45);
         S.glow.setAttribute('cx', cx); S.glow.setAttribute('cy', cy);
@@ -134,7 +136,7 @@
         // 3. Split: heavy and light products fly apart along opposite directions.
         var after = t >= T_SPLIT;
         var dt = Math.max(0, t - T_SPLIT);
-        var vLight = (W / 2 + 60) / 1.6;            // light product leaves the stage in ~1.6s
+        var vLight = (W / 2 + 60) / 4;              // slow enough to read the labels
         var speeds = [vLight / 3, vLight];          // momentum: m_heavy = 3 * m_light
         var dir = [[-Math.cos(angle), -Math.sin(angle)], [Math.cos(angle), Math.sin(angle)]];
         S.prods.forEach(function (p, i) {
@@ -160,6 +162,7 @@
         var c = Math.floor(elapsed / CYCLE);
         if (c !== cycle) {
             cycle = c; branch = c % 2;
+            resize();
             angle = (branch ? 1 : -1) * (0.25 + Math.random() * 0.35);
             build();
         }

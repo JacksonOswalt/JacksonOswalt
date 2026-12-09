@@ -6,8 +6,12 @@
     border-radius: 4px;
     color: #1a1a1b;
     font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;   /* particles fly to the panel's edges, under the key and equations */
 }
-.dd-stage { display: block; width: 100%; height: 300px; overflow: hidden; }
+.dd-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dd-space { height: 300px; }
+.dd-key, .dd-eqs { position: relative; }
 .dd-stage text { font-family: 'Inter', sans-serif; fill: #1a1a1b; }
 .dd-key {
     display: flex; gap: 18px; justify-content: center;
@@ -25,7 +29,7 @@
 .dd-pct { display: inline-block; min-width: 3.2em; text-align: left; font-variant-numeric: tabular-nums; }
 .dd-mev { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) {
-    .dd-stage { height: 240px; }
+    .dd-space { height: 240px; }
     .dd-eqs { font-size: 12.5px; line-height: 22px; }
     .dd-pct { min-width: 2.8em; }
 }
