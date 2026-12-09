@@ -26,43 +26,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-        <style>
-            :root {
-                --bg: #1a1a1b;
-                --text: #fff;
-                --muted: rgba(255, 255, 255, 0.75);
-                --faint: rgba(255, 255, 255, 0.65);
-                --fainter: rgba(255, 255, 255, 0.5);
-            }
-            *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-            html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-            h1, h5, p { font-size: inherit; font-weight: 400; }
-            img { display: block; }
-            :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-            body {
-                font-family: "Inter", system-ui, sans-serif;
-                font-size: 16px;
-                line-height: 19px;
-                color: var(--text);
-                padding: 22px 25px 48px;
-                max-width: 620px;
-                -webkit-font-smoothing: antialiased;
-            }
-            header { margin-bottom: 48px; }
-            header .year { color: var(--faint); margin-top: 6px; }
-            main p { margin-bottom: 19px; }
-            .greeting { color: var(--muted); }
-            .rotate { display: inline-block; white-space: nowrap; transition: opacity 400ms ease, filter 400ms ease, width 400ms ease; }
-            .measure { position: absolute; visibility: hidden; white-space: nowrap; }
-            .rotate.out { opacity: 0; filter: blur(2px); }
-            .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-            a { color: var(--muted); font-style: italic; text-decoration: none; }
-            a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-            .date { color: var(--fainter); }
-            .with-icon { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 26px; }
-            .with-icon p { margin: 0; }
-            .with-icon img { width: 30px; height: auto; flex: none; margin-top: 4px; }
-        </style>
+        <link rel="stylesheet" href="assets/site.css">
         <!-- Google tag (gtag.js) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R4J12LCF9"></script>
         <script>

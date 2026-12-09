@@ -1,0 +1,71 @@
+/* Shared styles for the homepage and project pages. */
+
+:root {
+    --bg: #1a1a1b;
+    --text: #fff;
+    --muted: rgba(255, 255, 255, 0.75);
+    --faint: rgba(255, 255, 255, 0.65);
+    --fainter: rgba(255, 255, 255, 0.5);
+    --rule: rgba(255, 255, 255, 0.12);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+h1, h2, h5, p { font-size: inherit; font-weight: 400; }
+img { display: block; max-width: 100%; height: auto; }
+ul { list-style: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 19px;
+    color: var(--text);
+    padding: 22px 25px 48px;
+    max-width: 620px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--muted); font-style: italic; text-decoration: none; }
+a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+header { margin-bottom: 48px; }
+header h1 a { color: var(--text); font-style: normal; }
+header .year { color: var(--faint); margin-top: 6px; }
+
+main p { margin-bottom: 19px; }
+.date { color: var(--fainter); }
+
+/* Blur-in on page load: header first, then the content just after. */
+@keyframes blur-in {
+    from { opacity: 0; filter: blur(8px); }
+    to { opacity: 1; filter: blur(0); }
+}
+body > header, body > main, body > footer { animation: blur-in 900ms ease-out both; }
+body > main { animation-delay: 120ms; }
+body > footer { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+    body > header, body > main, body > footer { animation: none; }
+}
+
+/* Homepage */
+.greeting { color: var(--muted); }
+.rotate { display: inline-block; white-space: nowrap; transition: opacity 400ms ease, filter 400ms ease, width 400ms ease; }
+.rotate.out { opacity: 0; filter: blur(2px); }
+.measure { position: absolute; visibility: hidden; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.with-icon { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 26px; }
+.with-icon p { margin: 0; }
+.with-icon img { width: 30px; flex: none; margin-top: 4px; }
+
+/* Project pages */
+.article { line-height: 26px; }
+.article h2 { margin-bottom: 4px; }
+.article .meta { color: var(--fainter); margin-bottom: 32px; }
+.article p { color: var(--muted); margin-bottom: 18px; }
+.article figure { margin: 36px 0; }
+.article figcaption { color: var(--fainter); font-size: 13px; line-height: 18px; margin-top: 10px; }
+.article h3 { font-size: inherit; font-weight: 400; color: var(--fainter); margin: 36px 0 6px; }
+.article ul { margin-bottom: 36px; }
+.article li { color: var(--text); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); }
