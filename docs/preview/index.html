@@ -4,9 +4,57 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
-        <title>Jackson Oswalt (preview)</title>
+        <title>Jackson Oswalt</title>
+        <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                --bg: #1a1a1b;
+                --text: #fff;
+                --muted: rgba(255, 255, 255, 0.75);
+                --faint: rgba(255, 255, 255, 0.65);
+                --fainter: rgba(255, 255, 255, 0.5);
+            }
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            html { background: var(--bg); }
+            body {
+                font-family: "Inter", system-ui, sans-serif;
+                font-size: 16px;
+                line-height: 19px;
+                color: var(--text);
+                padding: 22px 25px 48px;
+                max-width: 620px;
+                -webkit-font-smoothing: antialiased;
+            }
+            header { margin-bottom: 48px; }
+            header .year { color: var(--faint); margin-top: 6px; }
+            main p { margin-bottom: 19px; }
+            .greeting { color: var(--muted); }
+            a { color: var(--muted); font-style: italic; text-decoration: none; }
+            a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+            .date { color: var(--fainter); }
+            .with-icon { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 26px; }
+            .with-icon p { margin: 0; }
+            .with-icon img { width: 30px; height: 34px; flex: none; margin-top: 2px; }
+        </style>
     </head>
     <body>
-        <h1>hello world</h1>
+        <header>
+            <div>Jackson Oswalt</div>
+            <div class="year">2026</div>
+        </header>
+        <main>
+            <p class="greeting">Hi, hola, こんにちは</p>
+            <p>I was born in Tennessee during the late holocene.</p>
+            <p>I built a <a href="/fusion/">nuclear fusion reactor</a> in my bedroom when I was 12 years old.</p>
+            <div class="with-icon">
+                <img src="pantheon.svg" alt="">
+                <p>Most recently I co-founded (and left) <a href="#">Pantheon</a>, a robotics research and deployment company. <span class="date">2026</span></p>
+            </div>
+            <p>I’m interested in robotics, energy, and HCI.</p>
+            <p>Reach me on <a href="#">X</a>.</p>
+        </main>
     </body>
 </html>
