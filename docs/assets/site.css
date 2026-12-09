@@ -44,6 +44,7 @@ main p { margin-bottom: 19px; }
 body > header, body > main, body > footer { animation: blur-in 900ms ease-out both; }
 body > main { animation-delay: 120ms; }
 body > footer { animation-delay: 240ms; }
+.no-intro body > header, .no-intro body > main, .no-intro body > footer { animation: none; }
 @media (prefers-reduced-motion: reduce) {
     body > header, body > main, body > footer { animation: none; }
 }

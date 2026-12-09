@@ -2,6 +2,11 @@
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>Virtual Reality · Jackson Oswalt</title>
+        <script>
+            // Skip the blur-in on reloads and back/forward: the browser keeps showing the
+            // old page until the new one paints, so an intro would make it vanish and return.
+            try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type !== 'navigate') document.documentElement.classList.add('no-intro'); } catch (e) {}
+        </script>
         <link rel="stylesheet" type="text/css" href="../assets/index.css"">
 
 
@@ -18,57 +23,9 @@
         gtag('js', new Date());
 
         gtag('config', 'G-0R4J12LCF9');
-
-        // Wait for all content to load before fading in
-        window.addEventListener('load', function() {
-            Promise.all([
-                // Wait for all images to load
-                ...Array.from(document.images).map(img => {
-                    if (img.complete) return Promise.resolve();
-                    return new Promise(resolve => { img.onload = img.onerror = resolve; });
-                }),
-                // Wait for all stylesheets to load
-                ...Array.from(document.styleSheets).map(stylesheet => {
-                    if (stylesheet.cssRules.length > 0) return Promise.resolve();
-                    return new Promise(resolve => {
-                        stylesheet.onload = resolve;
-                        stylesheet.onerror = resolve;
-                    });
-                }),
-                // Wait for all scripts to load
-                ...Array.from(document.scripts).map(script => {
-                    if (script.readyState === 'complete') return Promise.resolve();
-                    return new Promise(resolve => {
-                        script.onload = resolve;
-                        script.onerror = resolve;
-                    });
-                })
-            ]).then(() => {
-                // All content is loaded, now add the fade-in effect
-                const elements = document.querySelectorAll('body *:not(.gradient-blur)');
-                elements.forEach(element => {
-                    element.classList.add('fade-in');
-                });
-            });
-        });
     </script>
 
     <body>
-        <script>
-            window.addEventListener('load', function() {
-                // Check if all images and other resources are loaded
-                Promise.all(Array.from(document.images).map(img => {
-                    if (img.complete) return Promise.resolve();
-                    return new Promise(resolve => { img.onload = img.onerror = resolve; });
-                })).then(() => {
-                    // All images are loaded, now add the fade-in effect
-                    const elements = document.querySelectorAll('body *:not(.gradient-blur)');
-                    elements.forEach(element => {
-                        element.classList.add('fade-in');
-                    });
-                });
-            });
-        </script>
         <div class="gradient-blur" style="inset: 0 0 auto 0; transform: scaleY(-1);">
             <div></div>
             <div></div>
