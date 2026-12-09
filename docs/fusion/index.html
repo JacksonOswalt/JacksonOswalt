@@ -19,6 +19,8 @@
             .writingContainer h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
             .writing-date { font-size: 16px; color: rgba(26, 26, 27, 0.65); margin-top: 6px; font-variant-numeric: tabular-nums; }
             .writingContainer img { border-radius: 4px; box-shadow: none; }
+            /* Every piece of text on the page, including the animation, is set in Inter */
+            body, body * { font-family: 'Inter', sans-serif; }
         </style>
         <link rel="stylesheet" href="../assets/fusion-dd.css">
 
@@ -48,9 +50,11 @@
 
             <p>At 12 years old, I designed and built an inertial electrostatic confinement nuclear fusion reactor, successfully producing a verifiable fusion reaction at home.</p>
 
+            <img src="../assets/images/fusion/setup.jpg" width="1400" height="1050" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign">
+
             <p>The reactor works by generating an electric potential difference within a vacuum chamber. With a significant enough potential difference, atoms are hurled at each other with enough energy to overcome the coulomb force.</p>
                     
-            <figure class="dd" aria-label="Animation of the D-D fusion reaction: two deuterium nuclei collide and fuse, then split into either tritium and a proton, or helium-3 and a neutron, with equal probability.">
+            <figure class="dd" aria-label="Animation of the D-D fusion reaction: two deuterium nuclei collide and fuse, then split into either tritium and a proton, or helium-3 and a neutron, with equal probability. Each neutron is slowed in a moderator and counted by a detector, proving that fusion occurred.">
                 <svg class="dd-stage" aria-hidden="true"></svg>
                 <div class="dd-space"></div>
                 <div class="dd-key" aria-hidden="true">
@@ -64,6 +68,8 @@
             </figure>
 
             <p>If deuterium is introduced to the chamber, a D-D fusion reaction can occur. 50% of these fusion reactions produce a neutron alongside a He-3 atom, and these neutrons are used to prove the reaction has occurred. I designed and calibrated my own system for thermalizing and detecting neutrons.</p>
+
+            <img src="../assets/images/fusion/chamber.jpg" width="1400" height="933" alt="Close-up of the reactor's vacuum chamber glowing purple through its viewport during a run" loading="lazy">
 
             <img src="../assets/images/fusion/writing2.jpg" alt="Inside of fusor during demonstrational run">
 

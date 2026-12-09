@@ -4,6 +4,9 @@
 //   D + D -> T (1.01 MeV) + p (3.02 MeV)
 //   D + D -> 3He (0.82 MeV) + n (2.45 MeV)
 // Momentum is conserved, so the light product leaves 3x faster than the heavy one.
+// Neutrons fly into a detector: they bounce around and slow down (thermalize) in a
+// moderator, then are absorbed by the detector tube and counted, which is the proof
+// that fusion happened. Proton branches produce no neutron, so nothing is counted.
 // The same four nucleons are used for the whole cycle and every change of
 // arrangement is eased, so nothing snaps from one frame to the next.
 (function () {
@@ -16,8 +19,9 @@
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var R = 10;                                   // nucleon radius (px)
-    var CYCLE = 6.8;                              // seconds per reaction
-    var T_FUSE = 1.9, T_SPLIT = 2.35, T_FADE = 6.0, FADE = 0.6;
+    var CYCLE = 7.8;                              // seconds per reaction
+    var T_FUSE = 1.9, T_SPLIT = 2.35, T_FADE = 7.0, FADE = 0.6;
+    var WALK = 1.0;                               // seconds spent slowing inside the moderator
     var BLEND_FUSE = 0.3, BLEND_SPLIT = 0.35;     // easing into each new arrangement
 
     // Nucleons: 0,1 = first deuteron (p, n); 2,3 = second deuteron (n, p).
@@ -57,15 +61,41 @@
 
     // Stage size; the reaction sits in the open area above the key.
     var W = 0, H = 0, CX = 0, CY = 0;
+    var MW = 54, MH = 72, DX = 0, DY = 0;         // detector (moderator) size and centre
     function resize() {
         var r = svg.getBoundingClientRect();
         W = r.width; H = r.height;
         CX = W / 2;
         CY = space.offsetTop + space.offsetHeight * 0.47;
+        var narrow = W < 520;
+        MW = narrow ? 44 : 54; MH = narrow ? 58 : 72;
+        DX = W - (narrow ? 14 : 24) - MW / 2;
+        DY = CY + (narrow ? 50 : 56);                   // below the line the nuclei collide on
         svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        placeDetector();
     }
 
-    // Scene, built once.
+    // Scene, built once. The detector sits behind everything else.
+    var det = el('g', {});
+    var modBox = el('rect', { rx: 6, fill: '#e6e6e8', stroke: 'rgba(26,26,27,0.18)', 'stroke-width': 1 }, det);
+    var tube = el('rect', { width: 14, height: 46, rx: 7, fill: '#fff', stroke: '#1a1a1b', 'stroke-width': 1 }, det);
+    var tubeGlow = el('rect', { width: 14, height: 46, rx: 7, fill: '#1a1a1b', opacity: 0 }, det);
+    var ping = el('circle', { fill: 'none', stroke: '#1a1a1b', 'stroke-width': 1, opacity: 0 }, det);
+    var detName = el('text', { 'font-size': 11, 'text-anchor': 'end', 'fill-opacity': 0.6 }, det);
+    detName.textContent = 'Neutron detector';
+    var detCount = el('text', { 'font-size': 13, 'text-anchor': 'end' }, det);
+    var count = 0;
+    function setCount() { detCount.textContent = count + (count === 1 ? ' neutron' : ' neutrons') + ' counted'; }
+    setCount();
+    function placeDetector() {
+        modBox.setAttribute('x', DX - MW / 2); modBox.setAttribute('y', DY - MH / 2);
+        modBox.setAttribute('width', MW); modBox.setAttribute('height', MH);
+        var th = MH - 26;
+        [tube, tubeGlow].forEach(function (e) { e.setAttribute('x', DX - 7); e.setAttribute('y', DY - th / 2); e.setAttribute('height', th); });
+        ping.setAttribute('cx', DX); ping.setAttribute('cy', DY);
+        detName.setAttribute('x', DX + MW / 2); detName.setAttribute('y', DY + MH / 2 + 16);
+        detCount.setAttribute('x', DX + MW / 2); detCount.setAttribute('y', DY + MH / 2 + 32);
+    }
     var flash = el('circle', { fill: 'none', stroke: '#1a1a1b', 'stroke-width': 1.5, opacity: 0 });
     var glow = el('circle', { fill: '#1a1a1b', opacity: 0 });
     var trails = [0, 1].map(function () {
@@ -85,9 +115,28 @@
     });
 
     var branch = 0, angle = -0.4;
+    var entry = null, tEntry = 0, walk = [], counted = false;
     function startCycle(b) {
         branch = b;
-        angle = (b ? 1 : -1) * (0.25 + Math.random() * 0.35);
+        counted = false;
+        if (b === 1) {
+            // Aim the neutron at the moderator's open face, then plan a slowing,
+            // bouncing path through the moderator that ends at the detector tube.
+            entry = [DX - MW / 2, DY + (Math.random() - 0.5) * 24];
+            angle = Math.atan2(entry[1] - CY, entry[0] - CX);
+            var dEntry = Math.hypot(entry[0] - CX, entry[1] - CY), v = (W / 2 + 60) / 4, lo = 0, hi = 30;
+            for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; (travel(mid, v) < dEntry ? lo = mid : hi = mid); }
+            tEntry = lo;
+            var bx = MW / 2 - 6, by = MH / 2 - 6;
+            walk = [entry,
+                [DX + bx * (0.2 + Math.random() * 0.5), DY - by * (0.3 + Math.random() * 0.6)],
+                [DX - bx * (0.3 + Math.random() * 0.5), DY + by * (0.2 + Math.random() * 0.6)],
+                [DX + bx * (0.4 + Math.random() * 0.4), DY + by * (0.1 + Math.random() * 0.4)],
+                [DX, DY]];
+        } else {
+            entry = null;
+            angle = -(0.45 + Math.random() * 0.3);
+        }
         var B = BRANCHES[b];
         pLabels.forEach(function (l, i) { l.a.textContent = B.names[i]; l.b.textContent = B.mev[i]; });
         eqs.forEach(function (e, i) { e.classList.toggle('is-active', i === b); });
@@ -120,7 +169,25 @@
         var vLight = (W / 2 + 60) / 4;
         var c = Math.cos(angle), s = Math.sin(angle);
         var dh = travel(dt, vLight / 3), dl = travel(dt, vLight);
-        return [[CX - c * dh, CY - s * dh], [CX + c * dl, CY + s * dl]];
+        var light = [CX + c * dl, CY + s * dl];
+        var w = walkProgress(t);
+        if (w > 0) light = along(walk, easeOut(Math.min(w, 1)));   // decelerating: thermalizing
+        return [[CX - c * dh, CY - s * dh], light];
+    }
+    function along(pts, u) {
+        var lens = [], total = 0;
+        for (var i = 1; i < pts.length; i++) { var l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(l); total += l; }
+        var d = u * total;
+        for (var j = 0; j < lens.length; j++) {
+            if (d <= lens[j] || j === lens.length - 1) return lerp(pts[j], pts[j + 1], lens[j] ? clamp(d / lens[j], 0, 1) : 1);
+            d -= lens[j];
+        }
+    }
+    // Neutron state after it reaches the detector: 0 = in flight, 0..1 = slowing, >1 = absorbed.
+    function walkProgress(t) {
+        if (!entry) return 0;
+        var tw = t - T_SPLIT - tEntry;
+        return tw <= 0 ? 0 : tw / WALK;
     }
     function posProducts(t) {
         var B = BRANCHES[branch], ctr = productCentres(t), out = [];
@@ -151,11 +218,21 @@
             pos = t2.map(function (p, i) { return lerp(f2[i], p, k2); });
         }
         var o = t < T_SPLIT ? fadeIn : fadeOut;
+        var w = walkProgress(t), lightNode = BRANCHES[branch].light[0];
         nodes.forEach(function (n, i) {
             n.setAttribute('cx', pos[i][0].toFixed(2));
             n.setAttribute('cy', pos[i][1].toFixed(2));
-            show(n, o);
+            var absorbed = entry && i === lightNode ? 1 - smooth(prog(w, 0.92, 1.05)) : 1;
+            show(n, o * absorbed);
         });
+
+        // Detection: the tube flashes, a ring pings out, and the count goes up.
+        if (entry && w >= 1 && !counted) { counted = true; count++; setCount(); }
+        var since = entry ? (w - 1) * WALK : -1;            // seconds since absorption
+        var fl = since >= 0 ? prog(since, 0, 0.9) : 1;
+        show(tubeGlow, since >= 0 ? (1 - smooth(fl)) * 0.85 : 0);
+        ping.setAttribute('r', (14 + easeOut(fl) * 46).toFixed(1));
+        show(ping, since >= 0 ? (1 - smooth(fl)) * 0.6 : 0);
 
         // "D" labels ride above each deuteron and fade before contact.
         var x = approachX(t), dl = fadeIn * (1 - smooth(prog(t, 0.9, 1.4)));
@@ -175,10 +252,13 @@
         // Product labels and trails.
         var ctr = productCentres(t);
         ctr.forEach(function (c, i) {
-            var lo = t >= T_SPLIT ? smooth(prog(t, T_SPLIT + 0.2, T_SPLIT + 0.6)) * fadeOut : 0;
+            var lo = t >= T_SPLIT ? smooth(prog(t, T_SPLIT + 0.45, T_SPLIT + 0.85)) * fadeOut : 0;
             var edge = Math.min(c[0], W - c[0], c[1], H - c[1]);
             lo *= smooth(clamp((edge + R) / 60, 0, 1));          // fade as the particle leaves
-            setLabel(pLabels[i], c[0], clamp(c[1] + (c[1] < CY ? 3.2 * R : -2.6 * R), 16, H - 8), lo);
+            if (i === 1 && entry) lo *= 1 - smooth(clamp((t - T_SPLIT - tEntry + 0.35) / 0.35, 0, 1));
+            if (i === 1 && entry && walkProgress(t) > 0) c = entry;   // trail ends where it entered
+            var up = (i ? Math.sin(angle) : -Math.sin(angle)) < 0;   // label on the outer side of travel
+            setLabel(pLabels[i], c[0], clamp(c[1] + (up ? -2.6 * R : 3.2 * R), 16, H - 8), lo);
             var tr = trails[i];
             tr.setAttribute('x1', CX); tr.setAttribute('y1', CY);
             tr.setAttribute('x2', c[0].toFixed(1)); tr.setAttribute('y2', c[1].toFixed(1));
