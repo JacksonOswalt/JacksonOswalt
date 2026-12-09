@@ -35,6 +35,9 @@
             header .year { color: var(--faint); margin-top: 6px; }
             main p { margin-bottom: 19px; }
             .greeting { color: var(--muted); }
+            .rotate { display: inline-block; transition: opacity 400ms ease, filter 400ms ease; }
+            .rotate.out { opacity: 0; filter: blur(2px); }
+            .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
             a { color: var(--muted); font-style: italic; text-decoration: none; }
             a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
             .date { color: var(--fainter); }
@@ -49,7 +52,10 @@
             <h5 class="year">2026</h5>
         </header>
         <main>
-            <p class="greeting">Hi, hola, こんにちは</p>
+            <p class="greeting">
+                <span class="sr-only">Hi, hola, こんにちは</span>
+                <span aria-hidden="true">Hi, <span class="rotate" id="greet-latin" lang="es">hola</span>, <span class="rotate" id="greet-asian" lang="ja">こんにちは</span></span>
+            </p>
             <p>I was born in Tennessee during the late holocene.</p>
             <p>I built a <a href="/fusion/">nuclear fusion reactor</a> in my bedroom when I was 12 years old.</p>
             <div class="with-icon">
@@ -59,5 +65,32 @@
             <p>I’m interested in robotics, energy, and HCI.</p>
             <p>Reach me on <a href="https://x.com/JacksonOswalt" target="_blank" rel="noopener">X</a>.</p>
         </main>
+        <script>
+            (function () {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var slots = [
+                    { el: document.getElementById('greet-latin'), delay: 0, words: [
+                        ['hola', 'es'], ['bonjour', 'fr'], ['ciao', 'it'], ['olá', 'pt'], ['salut', 'ro']
+                    ] },
+                    { el: document.getElementById('greet-asian'), delay: 1500, words: [
+                        ['こんにちは', 'ja'], ['你好', 'zh'], ['안녕하세요', 'ko'], ['สวัสดี', 'th'], ['नमस्ते', 'hi']
+                    ] }
+                ];
+                slots.forEach(function (slot) {
+                    var i = 0;
+                    setTimeout(function () {
+                        setInterval(function () {
+                            slot.el.classList.add('out');
+                            setTimeout(function () {
+                                i = (i + 1) % slot.words.length;
+                                slot.el.textContent = slot.words[i][0];
+                                slot.el.lang = slot.words[i][1];
+                                slot.el.classList.remove('out');
+                            }, 400);
+                        }, 3000);
+                    }, slot.delay);
+                });
+            })();
+        </script>
     </body>
 </html>
