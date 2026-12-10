@@ -35,16 +35,15 @@ a:hover { color: var(--text); text-decoration: underline; text-underline-offset:
 header { margin-bottom: 48px; }
 .year { color: var(--faint); margin-top: 6px; }
 
-/* Blur-in on page load: the header first, then the content just after.
-   Skipped on reload and back/forward (see the no-intro script in each page). */
+/* Homepage blur-in on page load: the header first, then the content just after.
+   Skipped on reload and back/forward (see the no-intro script in index.html). */
 @keyframes blur-in {
     from { opacity: 0; filter: blur(8px); }
     to { opacity: 1; filter: blur(0); }
 }
-body > header, body > main { animation: blur-in 900ms ease-out both; }
-body > main { animation-delay: 120ms; }
+body:not(.project) > header, body:not(.project) > main { animation: blur-in 900ms ease-out both; }
+body:not(.project) > main { animation-delay: 120ms; }
 .no-intro body > * { animation: none; }
-.waiting body > * { opacity: 0; animation: none; }   /* fusion page: hidden until its photos load */
 @media (prefers-reduced-motion: reduce) {
     body > * { animation: none; }
 }

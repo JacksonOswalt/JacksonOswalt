@@ -5,12 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Jackson Oswalt</title>
         <meta name="description" content="Fusing the atom at 12 years old: Jackson Oswalt's homemade nuclear fusion reactor.">
-        <script>
-            // Skip the blur-in on reloads and back/forward: the browser keeps showing the
-            // old page until the new one paints, so an intro would make it vanish and return.
-            // On a fresh visit, keep the page hidden until every photo is ready (see below).
-            try { var n = performance.getEntriesByType('navigation')[0]; document.documentElement.classList.add(n && n.type !== 'navigate' ? 'no-intro' : 'waiting'); } catch (e) {}
-        </script>
         <link rel="icon" type="image/png" href="../assets/images/favicon.png?v=2">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,34 +32,5 @@
             <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging">
             <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news">
         </main>
-        <script>
-            // Blur the page in once every photo (and the font) has loaded and decoded, and the page is
-            // actually on screen. Chromium browsers like Arc and Dia can load a page in the background
-            // before you click (prerendering); without this check the blur-in would play out unseen.
-            // If something is slow or fails, reveal anyway after 8 seconds so the page never stays blank.
-            (function () {
-                var root = document.documentElement, done = false;
-                if (!root.classList.contains('waiting')) return;
-                function reveal() {
-                    if (done) return;
-                    done = true;
-                    // Wait two frames so the blank page is on screen before the animation starts.
-                    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('waiting'); }); });
-                }
-                function whenShown(fn) {
-                    if (document.prerendering) return document.addEventListener('prerenderingchange', function () { whenShown(fn); }, { once: true });
-                    if (document.visibilityState !== 'visible') return document.addEventListener('visibilitychange', function () { whenShown(fn); }, { once: true });
-                    fn();
-                }
-                var ready = [].map.call(document.images, function (img) {
-                    return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
-                });
-                if (document.fonts) ready.push(document.fonts.ready);
-                whenShown(function () {
-                    Promise.all(ready).then(reveal);
-                    setTimeout(reveal, 8000);
-                });
-            })();
-        </script>
     </body>
 </html>
