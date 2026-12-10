@@ -8,7 +8,8 @@
         <script>
             // Skip the blur-in on reloads and back/forward: the browser keeps showing the
             // old page until the new one paints, so an intro would make it vanish and return.
-            try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type !== 'navigate') document.documentElement.classList.add('no-intro'); } catch (e) {}
+            // On a fresh visit, keep the page hidden until every photo is ready (see below).
+            try { var n = performance.getEntriesByType('navigation')[0]; document.documentElement.classList.add(n && n.type !== 'navigate' ? 'no-intro' : 'waiting'); } catch (e) {}
         </script>
         <link rel="icon" type="image/png" href="../assets/images/favicon.png?v=2">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,11 +32,27 @@
         </header>
         <main>
             <img src="../assets/images/fusion/writing1.jpg" width="1280" height="720" alt="Jackson Oswalt next to his fusion reactor">
-            <img src="../assets/images/fusion/setup.jpg" width="2000" height="1500" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign" loading="lazy">
-            <img src="../assets/images/fusion/chamber.jpg" width="2000" height="1333" alt="Close-up of the reactor's vacuum chamber glowing purple through its viewport during a run" loading="lazy">
-            <img src="../assets/images/fusion/writing2.jpg" width="2000" height="1589" alt="Inside the fusor during a demonstration run" loading="lazy">
-            <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging" loading="lazy">
-            <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news" loading="lazy">
+            <img src="../assets/images/fusion/setup.jpg" width="2000" height="1500" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign">
+            <img src="../assets/images/fusion/chamber.jpg" width="2000" height="1333" alt="Close-up of the reactor's vacuum chamber glowing purple through its viewport during a run">
+            <img src="../assets/images/fusion/writing2.jpg" width="2000" height="1589" alt="Inside the fusor during a demonstration run">
+            <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging">
+            <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news">
         </main>
+        <script>
+            // Blur the page in once every photo (and the font) has loaded and decoded. If something is
+            // slow or fails, reveal anyway after 8 seconds so the page never stays blank.
+            (function () {
+                var root = document.documentElement;
+                if (!root.classList.contains('waiting')) return;
+                var done = false;
+                function reveal() { if (!done) { done = true; requestAnimationFrame(function () { root.classList.remove('waiting'); }); } }
+                var ready = [].map.call(document.images, function (img) {
+                    return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+                });
+                if (document.fonts) ready.push(document.fonts.ready);
+                Promise.all(ready).then(reveal);
+                setTimeout(reveal, 8000);
+            })();
+        </script>
     </body>
 </html>

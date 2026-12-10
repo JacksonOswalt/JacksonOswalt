@@ -44,6 +44,7 @@ header { margin-bottom: 48px; }
 body > header, body > main { animation: blur-in 900ms ease-out both; }
 body > main { animation-delay: 120ms; }
 .no-intro body > * { animation: none; }
+.waiting body > * { opacity: 0; animation: none; }   /* fusion page: hidden until its photos load */
 @media (prefers-reduced-motion: reduce) {
     body > * { animation: none; }
 }
