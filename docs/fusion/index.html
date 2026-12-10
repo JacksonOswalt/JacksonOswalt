@@ -18,11 +18,11 @@
             /* Title with the date underneath in a lighter tone, like the homepage header */
             .writingContainer h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
             .writing-date { font-size: 16px; color: rgba(26, 26, 27, 0.65); margin-top: 6px; font-variant-numeric: tabular-nums; }
-            .writingContainer img { border-radius: 4px; box-shadow: none; }
+            .writingContainer img { border-radius: 4px; box-shadow: none; margin: 0 0 24px; }
+            .writing-date { margin-bottom: 32px; }
             /* Every piece of text on the page, including the animation, is set in Inter */
             body, body * { font-family: 'Inter', sans-serif; }
         </style>
-        <link rel="stylesheet" href="../assets/fusion-dd.css">
 
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,23 +44,15 @@
         <div class="writingContainer">
 
             <h1>Fusing the Atom at 12 Years Old</h1>
-            <div class="writing-date">2016–2018</div>
+            <div class="writing-date">2016 – 2018</div>
 
-            <img src="../assets/images/fusion/writing1.jpg" alt="Jackson Oswalt next to his fusion reactor">
-
-            <p>At 12 years old, I designed and built an inertial electrostatic confinement nuclear fusion reactor, successfully producing a verifiable fusion reaction at home.</p>
-
-            <img src="../assets/images/fusion/setup.jpg" width="1400" height="1050" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign">
-
-            <p>The reactor works by generating an electric potential difference within a vacuum chamber. With a significant enough potential difference, atoms are hurled at each other with enough energy to overcome the coulomb force.</p>
-                    
-            <figure class="dd" aria-label="Animation of the D-D fusion reaction: two deuterium nuclei collide and fuse, then split into either tritium and a proton, or helium-3 and a neutron, with equal probability. Each neutron is slowed in a moderator and counted by a detector, proving that fusion occurred.">
-                <svg class="dd-stage" aria-hidden="true"></svg>
-                <div class="dd-space"></div>
-                <div class="dd-key" aria-hidden="true">
-                    <span><i class="dd-dot dd-p"></i>Proton</span>
-                    <span><i class="dd-dot dd-n"></i>Neutron</span>
-                </div>
+            <img src="../assets/images/fusion/writing1.jpg" width="800" height="450" alt="Jackson Oswalt next to his fusion reactor">
+            <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging" loading="lazy">
+            <img src="../assets/images/fusion/setup.jpg" width="2000" height="1500" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign" loading="lazy">
+            <img src="../assets/images/fusion/chamber.jpg" width="2000" height="1333" alt="Close-up of the reactor's vacuum chamber glowing purple through its viewport during a run" loading="lazy">
+            <img src="../assets/images/fusion/writing2.jpg" width="2000" height="1589" alt="Inside the fusor during a demonstration run" loading="lazy">
+            <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news" loading="lazy">
+        </div>
                 <div class="dd-eqs">
                     <div class="dd-eq" data-branch="0"><span class="dd-pct">50%</span>D + D → Tritium <span class="dd-mev">1.01 MeV</span> + Proton <span class="dd-mev">3.02 MeV</span></div>
                     <div class="dd-eq" data-branch="1"><span class="dd-pct">50%</span>D + D → ³He <span class="dd-mev">0.82 MeV</span> + Neutron <span class="dd-mev">2.45 MeV</span></div>
@@ -83,6 +75,5 @@
         </div>
        
 
-        <script src="../assets/fusion-dd.js" defer></script>
     </body>
 </html>
