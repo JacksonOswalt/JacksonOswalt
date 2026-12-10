@@ -1,58 +1,41 @@
-<html>
+<!DOCTYPE html>
+<html lang="en" class="light">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Jackson Oswalt</title>
+        <meta name="description" content="Fusing the atom at 12 years old: Jackson Oswalt's homemade nuclear fusion reactor.">
         <script>
             // Skip the blur-in on reloads and back/forward: the browser keeps showing the
             // old page until the new one paints, so an intro would make it vanish and return.
             try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type !== 'navigate') document.documentElement.classList.add('no-intro'); } catch (e) {}
         </script>
-        <link rel="stylesheet" type="text/css" href="../assets/index.css">
-        <style>
-            /* Fusion page: wider centred column, text in the homepage's background colour */
-            .writingContainer { width: min(760px, calc(100% - 40px)); color: #1a1a1b; }
-            /* Same type scale as the homepage: 16px text on 19px lines */
-            .writingContainer { font-size: 16px; line-height: 19px; }
-            .writingContainer p { color: #1a1a1b; margin: 0 0 19px; }
-            /* Title with the date underneath in a lighter tone, like the homepage header */
-            .writingContainer h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
-            .writing-date { font-size: 16px; color: rgba(26, 26, 27, 0.65); margin-top: 6px; font-variant-numeric: tabular-nums; }
-            .writingContainer img { border-radius: 4px; box-shadow: none; margin: 0 0 24px; }
-            .writing-date { margin-bottom: 32px; }
-            /* Every piece of text on the page, including the animation, is set in Inter */
-            body, body * { font-family: 'Inter', sans-serif; }
-        </style>
-
-
+        <link rel="icon" type="image/png" href="../assets/images/favicon.png?v=2">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
-        <link rel="icon" type="image/png" href="../assets/images/favicon.png?v=2">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../assets/site.css">
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R4J12LCF9"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-0R4J12LCF9');
+        </script>
     </head>
-
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R4J12LCF9"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'G-0R4J12LCF9');
-    </script>
-
-    <body>
-        <div class="writingContainer">
-
+    <body class="project">
+        <header>
             <h1>Fusing the Atom at 12 Years Old</h1>
-            <div class="writing-date">2016 – 2018</div>
-
+            <p class="year">2016 – 2018</p>
+        </header>
+        <main>
             <img src="../assets/images/fusion/writing1.jpg" width="1280" height="720" alt="Jackson Oswalt next to his fusion reactor">
-            <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging" loading="lazy">
             <img src="../assets/images/fusion/setup.jpg" width="2000" height="1500" alt="The complete fusion reactor setup on a workbench, with power supplies, gauges, a vacuum pump and a radiation caution sign" loading="lazy">
             <img src="../assets/images/fusion/chamber.jpg" width="2000" height="1333" alt="Close-up of the reactor's vacuum chamber glowing purple through its viewport during a run" loading="lazy">
             <img src="../assets/images/fusion/writing2.jpg" width="2000" height="1589" alt="Inside the fusor during a demonstration run" loading="lazy">
+            <img src="../assets/images/fusion/workshop.jpg" width="2000" height="1496" alt="Jackson Oswalt assembling the reactor frame on the floor of a room full of parts and packaging" loading="lazy">
             <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news" loading="lazy">
-        </div>
-
+        </main>
     </body>
 </html>
