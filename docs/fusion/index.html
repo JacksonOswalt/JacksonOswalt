@@ -39,19 +39,32 @@
             <img src="../assets/images/fusion/writing3.jpg" width="2000" height="1379" alt="Jackson Oswalt on TV news">
         </main>
         <script>
-            // Blur the page in once every photo (and the font) has loaded and decoded. If something is
-            // slow or fails, reveal anyway after 8 seconds so the page never stays blank.
+            // Blur the page in once every photo (and the font) has loaded and decoded, and the page is
+            // actually on screen. Chromium browsers like Arc and Dia can load a page in the background
+            // before you click (prerendering); without this check the blur-in would play out unseen.
+            // If something is slow or fails, reveal anyway after 8 seconds so the page never stays blank.
             (function () {
-                var root = document.documentElement;
+                var root = document.documentElement, done = false;
                 if (!root.classList.contains('waiting')) return;
-                var done = false;
-                function reveal() { if (!done) { done = true; requestAnimationFrame(function () { root.classList.remove('waiting'); }); } }
+                function reveal() {
+                    if (done) return;
+                    done = true;
+                    // Wait two frames so the blank page is on screen before the animation starts.
+                    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('waiting'); }); });
+                }
+                function whenShown(fn) {
+                    if (document.prerendering) return document.addEventListener('prerenderingchange', function () { whenShown(fn); }, { once: true });
+                    if (document.visibilityState !== 'visible') return document.addEventListener('visibilitychange', function () { whenShown(fn); }, { once: true });
+                    fn();
+                }
                 var ready = [].map.call(document.images, function (img) {
                     return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
                 });
                 if (document.fonts) ready.push(document.fonts.ready);
-                Promise.all(ready).then(reveal);
-                setTimeout(reveal, 8000);
+                whenShown(function () {
+                    Promise.all(ready).then(reveal);
+                    setTimeout(reveal, 8000);
+                });
             })();
         </script>
     </body>

@@ -15,6 +15,8 @@
             // Skip the blur-in on reloads and back/forward: the browser keeps showing the
             // old page until the new one paints, so an intro would make it vanish and return.
             try { var n = performance.getEntriesByType('navigation')[0]; if (n && n.type !== 'navigate') document.documentElement.classList.add('no-intro'); } catch (e) {}
+            // If the browser loads this page in the background before it's opened, hold the blur-in until it's shown.
+            if (document.prerendering) { document.documentElement.classList.add('waiting'); document.addEventListener('prerenderingchange', function () { requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.remove('waiting'); }); }); }, { once: true }); }
         </script>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Jackson Oswalt</title>
